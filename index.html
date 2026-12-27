@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Workbench — Canlı Tarayıcı İçi Model Eğitimi &amp; Karar Sınırı Stüdyosu | ardakaya.tr</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="ml-header">
+    <div class="ml-wrap ml-header-inner">
+      <a class="ml-brand" href="../">
+        <span class="ml-mark">ML</span>
+        <span>ardakaya.tr<strong>/ml-lab</strong></span>
+      </a>
+      <div class="ml-actions">
+        <button id="ml-benchmark-all" class="ml-btn ml-btn-accent">⚡ Tüm Modelleri Yarıştır</button>
+        <a class="ml-btn" href="https://github.com/arda0009/ml-workbench" target="_blank" rel="noopener">GitHub Repo ↗</a>
+        <a class="ml-btn" href="../#projeler">← Portfolyoya Dön</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="ml-wrap ml-main">
+    <!-- Dataset & Algorithm Selector Strip -->
+    <section class="ml-control-strip">
+      <div class="ml-datasets" id="ml-datasets">
+        <button class="ml-ds-btn active" data-ds="moons">İki Ay (Non-Linear)</button>
+        <button class="ml-ds-btn" data-ds="iris">Iris 2D (3 Sınıf)</button>
+        <button class="ml-ds-btn" data-ds="spiral">Sarmal (3 Sınıf)</button>
+        <button class="ml-ds-btn" data-ds="poly">Polinom Regresyon</button>
+      </div>
+      <div class="ml-status-pill" id="ml-train-status">Model eğitilmeye hazır</div>
+    </section>
+
+    <section class="ml-grid">
+      <!-- Left Panel: Hyperparameters, Split & Live Predictor -->
+      <aside class="ml-sidebar">
+        <div class="ml-card">
+          <div class="ml-card-head">
+            <h2>Model &amp; Hiperparametreler</h2>
+            <span id="ml-task-type" class="ml-mono-chip">Sınıflandırma</span>
+          </div>
+
+          <div class="ml-field">
+            <label for="ml-algo">Algoritma</label>
+            <select id="ml-algo" class="ml-select"></select>
+          </div>
+
+          <div id="ml-hyperparams" class="ml-hyper-box"></div>
+
+          <div class="ml-divider"></div>
+
+          <h3>Veri Kümesi &amp; Train/Test Bölmesi</h3>
+          <div class="ml-slider-group">
+            <div class="ml-row-between">
+              <span>Test Oranı</span>
+              <strong id="ml-split-val" class="ml-mono">%25</strong>
+            </div>
+            <input id="ml-split" type="range" min="15" max="45" step="5" value="25" />
+          </div>
+
+          <div class="ml-slider-group">
+            <div class="ml-row-between">
+              <span>Örnek Sayısı (N)</span>
+              <strong id="ml-samples-val" class="ml-mono">180</strong>
+            </div>
+            <input id="ml-samples" type="range" min="80" max="320" step="20" value="180" />
+          </div>
+
+          <div class="ml-slider-group">
+            <div class="ml-row-between">
+              <span>Gürültü (Noise)</span>
+              <strong id="ml-noise-val" class="ml-mono">0.18</strong>
+            </div>
+            <input id="ml-noise" type="range" min="0.04" max="0.42" step="0.02" value="0.18" />
+          </div>
+
+          <div class="ml-btn-row">
+            <button id="ml-regen-btn" class="ml-btn">🎲 Yeni Veri Üret</button>
+            <button id="ml-retrain-btn" class="ml-btn ml-btn-primary">▶ Eğit &amp; Çiz</button>
+          </div>
+
+          <div class="ml-divider"></div>
+
+          <h3>Canlı Örnek Tahmincisi</h3>
+          <p class="ml-muted-sm">Değerleri değiştirerek veya grafikteki noktaya tıklayarak gerçek zamanlı model çıkışını test et.</p>
+          <div class="ml-slider-group">
+            <div class="ml-row-between">
+              <span>Özellik X₁</span>
+              <strong id="ml-px1-val" class="ml-mono">0.00</strong>
+            </div>
+            <input id="ml-px1" type="range" min="-2" max="2" step="0.05" value="0" />
+          </div>
+          <div class="ml-slider-group">
+            <div class="ml-row-between">
+              <span>Özellik X₂</span>
+              <strong id="ml-px2-val" class="ml-mono">0.00</strong>
+            </div>
+            <input id="ml-px2" type="range" min="-2" max="2" step="0.05" value="0" />
+          </div>
+          <div id="ml-live-pred" class="ml-live-pred"></div>
+        </div>
+      </aside>
+
+      <!-- Main Area: Decision Boundary Canvas + Live Metrics + Benchmark Leaderboard -->
+      <div class="ml-main-col">
+        <div class="ml-card">
+          <div class="ml-canvas-head">
+            <div>
+              <h2 id="ml-canvas-title">2D Karar Sınırı &amp; Train/Test Dağılımı</h2>
+              <p class="ml-muted-sm">Dolu daireler = Eğitim (Train) • Beyaz halkalı kareler = Test • Hedef imleci = Canlı Tahmin</p>
+            </div>
+            <div class="ml-draw-controls">
+              <span class="ml-muted-sm">Tuvale tıkla &amp; ekle:</span>
+              <div id="ml-paint-palette" class="ml-palette"></div>
+            </div>
+          </div>
+
+          <div class="ml-canvas-wrap">
+            <canvas id="ml-canvas" width="760" height="440"></canvas>
+          </div>
+
+          <!-- KPI Metrics Row -->
+          <div class="ml-metrics-grid" id="ml-metrics-grid"></div>
+        </div>
+
+        <div class="ml-bottom-grid">
+          <div class="ml-card">
+            <div class="ml-card-head">
+              <h3 id="ml-detail-title">Karışıklık Matrisi (Test Kümesi)</h3>
+              <span id="ml-train-time" class="ml-mono-chip">0 ms</span>
+            </div>
+            <div id="ml-detail-body"></div>
+          </div>
+
+          <div class="ml-card">
+            <div class="ml-card-head">
+              <h3>Canlı Model Kıyaslama Tablosu</h3>
+              <span class="ml-muted-sm">Aynı Train/Test bölmesi üzerinde</span>
+            </div>
+            <div id="ml-leaderboard"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
